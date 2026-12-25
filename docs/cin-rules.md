@@ -75,7 +75,7 @@ WB, WR West Bengal
 4. Report every problem, not only the first one.
 5. If the length is wrong, name the part that is too short or too long.
 6. Year must be from 1850 to the current year. Read the year from the clock.
-7. L with a private type (PTC, OPC, FTC, GAT, ULT) is well formed but odd.
+7. L with a private type (PTC, OPC, FTC, GAT, ULT, NPL, GAP, ULL) is well formed but odd.
    Show "worth checking", not "not valid".
 8. A registration number of 000000 is also "worth checking".
 9. An OPC with a year before 2014 is fine. A company can convert later
@@ -88,3 +88,20 @@ WB, WR West Bengal
 15. If a line holds one or more complete CINs or LLPINs plus other text (a company
     name, a label, an email signature), check each number and show which text was
     ignored.
+16. In a long mix of letters and digits that is almost a CIN, check it as an
+    attempt and report its problems, even inside other text.
+17. Inside other text, accept an LLPIN only in capitals and with its hyphen
+    (AAA-1234). Alone on a line, the tidying in rule 2 applies in full.
+18. Rule 3 also covers L and 1. Show a suggestion only if the corrected number
+    has no problems. Never apply it automatically.
+19. Text that has digits but is not a CIN or LLPIN attempt, such as
+    "Flat 12, MG Road", gets the same message as rule 13.
+20. A "CIN:" or "LLPIN:" label counts as tidied. All other extra text counts as
+    ignored.
+21. Show FLC to users as "Public company" only.
+22. Skip blank lines without a message. This is the only exception to rule 14.
+    Keep the original line numbers for the other lines.
+23. For an LLP, listing says "Not applicable to an LLP" and type says
+    "Limited liability partnership". State and year follow rule 11.
+24. For an unknown state code, say "not a state code we know". It is not valid.
+25. Mark a number that appears more than once in the paste.
