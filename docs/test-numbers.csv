@@ -1,0 +1,39 @@
+input,result,expected
+L17110MH1973PLC019786,valid,"Listed, Maharashtra, 1973, public (example in the brief)"
+U62013MH2023PTC411571,valid,"Unlisted, Maharashtra, 2023, private (FileSure itself)"
+L85110KA1981PLC013115,valid,"Listed, Karnataka, 1981, public (Infosys)"
+L40101DL1975GOI007966,valid,"Listed, Delhi, 1975, central government (NTPC)"
+L99999MH1863PLC000002,valid,"Listed, Maharashtra, 1863, public (Bombay Burmah)"
+U15549PN1992FTC065522,valid,"Unlisted, Maharashtra, 1992, foreign subsidiary (Coca-Cola India)"
+L15440TG1983PLC004363,valid,"Listed, Telangana, 1983, public (Bambino Agro)"
+U46494DC2026PTC469662,valid,"Unlisted, Delhi, 2026, private (new 2026 code)"
+U29100WR2026PTC296990,valid,"Unlisted, West Bengal, 2026, private (new 2026 code)"
+U52100LH2020PTC011254,valid,"Unlisted, Ladakh, 2020, private"
+U74999DL2009OPC123456,valid,"Unlisted, Delhi, 2009, one person company (made-up number)"
+AAA-1234,valid,LLP (example in the brief)
+AAA-7538,valid,LLP (from MCA's 2012 list)
+l17110mh1973plc019786,valid,Same as upper case
+L40101 DL 1975GOI007966,valid,Spaces removed
+"CIN: L17110MH1973PLC019786,",valid,Label and comma removed
+AAA1234,valid,LLP with the hyphen added
+AAA–1234,valid,LLP with a long dash changed to a hyphen
+L17110MH1973PTC019786,worth checking,Listed but private
+L17110MH1973PLC000000,worth checking,Registration number is all zeros
+L17110MH1973PLC01978,not valid,20 characters; registration number has 5 digits
+L1711MH1973PLC019786,not valid,20 characters; industry code has 4 digits
+L17110MH1973PLC0197866,not valid,22 characters; registration number has 7 digits
+L1711OMH1973PLC019786,not valid,Position 6 is the letter O; suggest zero
+X17110MH1973PLC019786,not valid,First letter must be L or U
+L17110XX1973PLC019786,not valid,XX is not a state code
+L17110MH2031PLC019786,not valid,Year is in the future
+L17110MH1073PLC019786,not valid,Year is too early
+L17110MH1973PVT019786,not valid,PVT is not a company type
+X17110XX1973PVT019786,not valid,"Three problems, all reported"
+AA-1234,not valid,LLPIN needs 3 letters
+AAA-123,not valid,LLPIN needs 4 digits
+AAA-12O4,not valid,Letter O in the number part
+ABCDE1234F,not valid,Looks like a PAN
+27ABCDE1234F1Z5,not valid,Looks like a GSTIN
+01234567,not valid,Looks like a DIN
+F01234,not valid,Looks like an FCRN
+Reliance Industries Limited,not valid,Not a CIN or LLPIN
