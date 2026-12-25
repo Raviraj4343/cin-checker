@@ -75,7 +75,7 @@ WB, WR West Bengal
 4. Report every problem, not only the first one.
 5. If the length is wrong, name the part that is too short or too long.
 6. Year must be from 1850 to the current year. Read the year from the clock.
-7. L with a private type (PTC, OPC, FTC, GAT, ULT, NPL, GAP, ULL) is well formed but odd.
+7. L with a private type (PTC, OPC, FTC, GAT, ULT) is well formed but odd.
    Show "worth checking", not "not valid".
 8. A registration number of 000000 is also "worth checking".
 9. An OPC with a year before 2014 is fine. A company can convert later
