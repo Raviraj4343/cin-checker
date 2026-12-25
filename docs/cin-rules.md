@@ -122,3 +122,7 @@ WB, WR West Bengal
 32. A number repeated on the same line is also a duplicate. Mark repeated
     numbers that are not valid too, but not repeated ordinary text.
 33. A line with only spaces counts as blank.
+34. A warning says what is odd, then what to do. For rule 7: "This CIN says the
+    company is listed, but its type is private. Check it against the original
+    document." For rule 8: "The registration number is all zeros. Check it
+    against the original document."

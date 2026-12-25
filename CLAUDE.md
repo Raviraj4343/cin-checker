@@ -36,7 +36,7 @@ React, Vite, JavaScript, plain CSS, Vitest. No UI library.
 ```js
 { lineNumber, input, ignoredText: [],
   numbers: [{                // always at least one
-    cleaned,
+    cleaned,                 // or null, see below
     kind,                    // "CIN", "LLPIN" or null
     status,                  // "valid", "worth checking" or "not valid"
     problems: [{ part, message }],
@@ -48,6 +48,7 @@ React, Vite, JavaScript, plain CSS, Vitest. No UI library.
 ```
 - Any problem: "not valid". Else any warning: "worth checking". Else "valid".
 - Counts are of numbers, not lines. Duplicates keep their status and still count.
+- If a line has no CIN or LLPIN, `cleaned` and `details` are null.
 - In a CIN, an unreadable part is null in `details`; the page shows "Could not read".
 - In an LLPIN, `industryCode` and `registration` are null and are not shown.
 - `App.jsx` reads the year from the clock and passes it in. Tests pass 2026.

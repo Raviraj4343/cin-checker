@@ -29,7 +29,7 @@ describe('result shape', () => {
             part: 'Industry code',
             message: 'Position 6 is the letter O. It should be a digit.',
           }],
-          warnings: ['The company is listed. Its type is private.'],
+          warnings: ['This CIN says the company is listed, but its type is private. Check it against the original document.'],
           tidied: ['Changed to upper case'],
           suggestion: 'L17110MH1973PTC019786',
           duplicateOf: null,
@@ -171,7 +171,7 @@ describe('worth checking (rules 7 and 8)', () => {
     const number = firstNumber(`L17110MH1973${type}019786`)
     expect(number.status).toBe('worth checking')
     expect(number.problems).toEqual([])
-    expect(number.warnings).toEqual(['The company is listed. Its type is private.'])
+    expect(number.warnings).toEqual(['This CIN says the company is listed, but its type is private. Check it against the original document.'])
   })
 
   test.each(['PTC', 'OPC', 'FTC', 'GAT', 'ULT'])('unlisted %s is valid', (type) => {
@@ -187,13 +187,13 @@ describe('worth checking (rules 7 and 8)', () => {
   test('registration number 000000', () => {
     const number = firstNumber('L17110MH1973PLC000000')
     expect(number.status).toBe('worth checking')
-    expect(number.warnings).toEqual(['The registration number is all zeros.'])
+    expect(number.warnings).toEqual(['The registration number is all zeros. Check it against the original document.'])
   })
 
   test('gives both warnings', () => {
     expect(firstNumber('L17110MH1973PTC000000').warnings).toEqual([
-      'The company is listed. Its type is private.',
-      'The registration number is all zeros.',
+      'This CIN says the company is listed, but its type is private. Check it against the original document.',
+      'The registration number is all zeros. Check it against the original document.',
     ])
   })
 })
