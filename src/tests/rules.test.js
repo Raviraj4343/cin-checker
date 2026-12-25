@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { checkList } from '../lib/checkList.js'
+import { companyTypes, stateNames } from '../lib/codes.js'
 
 // Checks one line and returns its result.
 function checkOne(line, year = 2026) {
@@ -25,9 +27,9 @@ describe('result shape', () => {
           status: 'not valid',
           problems: [{
             part: 'Industry code',
-            message: 'Position 6 is the letter O, it should be a digit',
+            message: 'Position 6 is the letter O. It should be a digit.',
           }],
-          warnings: ['Listed, but the type is private'],
+          warnings: ['The company is listed. Its type is private.'],
           tidied: ['Changed to upper case'],
           suggestion: 'L17110MH1973PTC019786',
           duplicateOf: null,
@@ -74,18 +76,18 @@ describe('result shape', () => {
 describe('exact messages for CINs that are not valid', () => {
   test.each([
     ['L17110MH1973PLC01978', 'Registration number',
-      'The CIN has 20 characters, not 21: the registration number has 5 digits, not 6'],
+      'This CIN has 20 characters. It needs 21. The registration number has 5 digits. It needs 6.'],
     ['L1711MH1973PLC019786', 'Industry code',
-      'The CIN has 20 characters, not 21: the industry code has 4 digits, not 5'],
+      'This CIN has 20 characters. It needs 21. The industry code has 4 digits. It needs 5.'],
     ['L17110MH1973PLC0197866', 'Registration number',
-      'The CIN has 22 characters, not 21: the registration number has 7 digits, not 6'],
+      'This CIN has 22 characters. It needs 21. The registration number has 7 digits. It needs 6.'],
     ['L1711OMH1973PLC019786', 'Industry code',
-      'Position 6 is the letter O, it should be a digit'],
-    ['X17110MH1973PLC019786', 'Listing', 'The first letter is X, it should be L or U'],
-    ['L17110XX1973PLC019786', 'State code', 'XX is not a state code we know'],
-    ['L17110MH2031PLC019786', 'Year', 'Year 2031 is in the future'],
-    ['L17110MH1073PLC019786', 'Year', 'Year 1073 is too early, it must be 1850 or later'],
-    ['L17110MH1973PVT019786', 'Company type', 'PVT is not a company type'],
+      'Position 6 is the letter O. It should be a digit.'],
+    ['X17110MH1973PLC019786', 'Listing', 'The first letter is X. It should be L or U.'],
+    ['L17110XX1973PLC019786', 'State code', 'XX is not a state code we know.'],
+    ['L17110MH2031PLC019786', 'Year', 'The year 2031 is in the future.'],
+    ['L17110MH1073PLC019786', 'Year', 'The year 1073 is too early. It must be 1850 or later.'],
+    ['L17110MH1973PVT019786', 'Company type', 'PVT is not a company type.'],
   ])('%s: %s', (input, part, message) => {
     const number = firstNumber(input)
     expect(number.kind).toBe('CIN')
@@ -96,9 +98,9 @@ describe('exact messages for CINs that are not valid', () => {
   test('reports all three problems, and null for each unreadable part', () => {
     const number = firstNumber('X17110XX1973PVT019786')
     expect(number.problems).toEqual([
-      { part: 'Listing', message: 'The first letter is X, it should be L or U' },
-      { part: 'State code', message: 'XX is not a state code we know' },
-      { part: 'Company type', message: 'PVT is not a company type' },
+      { part: 'Listing', message: 'The first letter is X. It should be L or U.' },
+      { part: 'State code', message: 'XX is not a state code we know.' },
+      { part: 'Company type', message: 'PVT is not a company type.' },
     ])
     expect(number.details).toEqual({
       listing: null,
@@ -116,22 +118,26 @@ describe('exact messages for CINs that are not valid', () => {
   })
 
   test('names both parts when one is short, one is long and the total is 21', () => {
-    const { problems } = firstNumber('L1711MH1973PLC0197866')
-    expect(problems.map((p) => p.part)).toEqual(['Industry code', 'Registration number'])
+    expect(firstNumber('L1711MH1973PLC0197866').problems).toEqual([
+      { part: 'Industry code', message: 'The industry code has 4 digits. It needs 5.' },
+      { part: 'Registration number', message: 'The registration number has 7 digits. It needs 6.' },
+    ])
   })
 
-  test('gives only the total length when a typo hides where the parts end', () => {
-    expect(firstNumber('L1711OMH1973PLC01978').problems).toEqual([
-      { part: null, message: 'The CIN has 20 characters, not 21' },
-    ])
+  test('gives the total length and a warning when the parts cannot be found', () => {
+    expect(firstNumber('L1711OMH1973PLC01978').problems).toEqual([{
+      part: null,
+      message: 'This CIN has 20 characters. It needs 21. '
+        + 'Fix the length first, then check again. There may be other problems.',
+    }])
   })
 })
 
 describe('exact messages for LLPINs that are not valid', () => {
   test.each([
-    ['AA-1234', 'Letters', 'An LLPIN needs 3 letters, this has 2'],
-    ['AAA-123', 'Number', 'An LLPIN needs 4 digits, this has 3'],
-    ['AAA-12O4', 'Number', 'Letter O in the number part, it should be a digit'],
+    ['AA-1234', 'Letters', 'This LLPIN has 2 letters. It needs 3.'],
+    ['AAA-123', 'Number', 'This LLPIN has 3 digits. It needs 4.'],
+    ['AAA-12O4', 'Number', 'The number part has the letter O. It should be a digit.'],
   ])('%s: %s', (input, part, message) => {
     const number = firstNumber(input)
     expect(number.kind).toBe('LLPIN')
@@ -142,16 +148,19 @@ describe('exact messages for LLPINs that are not valid', () => {
 
 describe('exact messages for text that is not a CIN or LLPIN', () => {
   test.each([
-    ['ABCDE1234F', 'Looks like a PAN, not a CIN or LLPIN'],
-    ['27ABCDE1234F1Z5', 'Looks like a GSTIN, not a CIN or LLPIN'],
-    ['01234567', 'Looks like a DIN, not a CIN or LLPIN'],
-    ['F01234', 'Looks like an FCRN, not a CIN or LLPIN'],
-    ['Reliance Industries Limited', 'Not a CIN or LLPIN'],
-    ['Flat 12, MG Road', 'Not a CIN or LLPIN'], // rule 19
+    ['ABCDE1234F', 'This looks like a PAN. It is not a CIN or LLPIN.'],
+    ['27ABCDE1234F1Z5', 'This looks like a GSTIN. It is not a CIN or LLPIN.'],
+    ['01234567', 'This looks like a DIN. It is not a CIN or LLPIN.'],
+    ['F01234', 'This looks like an FCRN. It is not a CIN or LLPIN.'],
+    ['Reliance Industries Limited', 'This is not a CIN or LLPIN.'],
+    ['Flat 12, MG Road', 'This is not a CIN or LLPIN.'], // rule 19
   ])('%s', (input, message) => {
-    const { numbers } = checkOne(input)
+    const { ignoredText, numbers } = checkOne(input)
+    expect(ignoredText).toEqual([])
     expect(numbers).toHaveLength(1)
     expect(numbers[0].kind).toBeNull()
+    expect(numbers[0].cleaned).toBeNull()
+    expect(numbers[0].details).toBeNull()
     expect(numbers[0].status).toBe('not valid')
     expect(numbers[0].problems).toEqual([{ part: null, message }])
   })
@@ -162,7 +171,7 @@ describe('worth checking (rules 7 and 8)', () => {
     const number = firstNumber(`L17110MH1973${type}019786`)
     expect(number.status).toBe('worth checking')
     expect(number.problems).toEqual([])
-    expect(number.warnings).toEqual(['Listed, but the type is private'])
+    expect(number.warnings).toEqual(['The company is listed. Its type is private.'])
   })
 
   test.each(['PTC', 'OPC', 'FTC', 'GAT', 'ULT'])('unlisted %s is valid', (type) => {
@@ -178,13 +187,13 @@ describe('worth checking (rules 7 and 8)', () => {
   test('registration number 000000', () => {
     const number = firstNumber('L17110MH1973PLC000000')
     expect(number.status).toBe('worth checking')
-    expect(number.warnings).toEqual(['Registration number is all zeros'])
+    expect(number.warnings).toEqual(['The registration number is all zeros.'])
   })
 
   test('gives both warnings', () => {
     expect(firstNumber('L17110MH1973PTC000000').warnings).toEqual([
-      'Listed, but the type is private',
-      'Registration number is all zeros',
+      'The company is listed. Its type is private.',
+      'The registration number is all zeros.',
     ])
   })
 })
@@ -203,7 +212,13 @@ describe('year (rule 6)', () => {
   test('a 2027 CIN is not valid when the current year is 2026', () => {
     const number = firstNumber('U62013MH2027PTC411571', 2026)
     expect(number.status).toBe('not valid')
-    expect(number.problems).toEqual([{ part: 'Year', message: 'Year 2027 is in the future' }])
+    expect(number.problems).toEqual([{ part: 'Year', message: 'The year 2027 is in the future.' }])
+  })
+
+  test.each([2031, 1073])('details still show %i, which is out of range', (year) => {
+    const number = firstNumber(`L17110MH${year}PLC019786`)
+    expect(number.status).toBe('not valid')
+    expect(number.details.year).toBe(year)
   })
 
   test('1850 is the earliest year allowed', () => {
@@ -257,6 +272,16 @@ describe('numbers inside other text (rules 15, 16, 17 and 20)', () => {
     expect(numbers[0].tidied).toEqual(['Removed the "CIN:" label'])
   })
 
+  test.each([
+    ['Infosys Ltd: L85110KA1981PLC013115;', ['Infosys Ltd']],
+    ['Infosys Ltd | L85110KA1981PLC013115 | Bengaluru', ['Infosys Ltd', 'Bengaluru']],
+    ['L85110KA1981PLC013115, AAA-1234', []],
+    ['L85110KA1981PLC013115 ,;:| AAA-1234', []],
+    ['Flat 12, MG Road, L85110KA1981PLC013115', ['Flat 12, MG Road']],
+  ])('trims the ends of ignored text in "%s"', (line, ignored) => {
+    expect(checkOne(line).ignoredText).toEqual(ignored)
+  })
+
   test('checks an almost-CIN inside other text as an attempt', () => {
     const { ignoredText, numbers } = checkOne('Infosys Ltd L85110KA1981PLC01311')
     expect(ignoredText).toEqual(['Infosys Ltd'])
@@ -278,7 +303,7 @@ describe('numbers inside other text (rules 15, 16, 17 and 20)', () => {
       const { numbers } = checkOne(line)
       expect(numbers).toHaveLength(1)
       expect(numbers[0].kind).toBeNull()
-      expect(numbers[0].problems).toEqual([{ part: null, message: 'Not a CIN or LLPIN' }])
+      expect(numbers[0].problems).toEqual([{ part: null, message: 'This is not a CIN or LLPIN.' }])
     },
   )
 })
@@ -309,7 +334,7 @@ describe('suggestions (rules 3 and 18)', () => {
 
   test('says which position has a digit instead of a letter', () => {
     expect(firstNumber('L17110MH1973P1C019786').problems).toEqual([
-      { part: 'Company type', message: 'Position 14 is the digit 1, it should be a letter' },
+      { part: 'Company type', message: 'Position 14 is the digit 1. It should be a letter.' },
     ])
   })
 })
@@ -363,5 +388,35 @@ describe('lines (rules 14 and 22)', () => {
     expect(checkList(text, 2026).counts).toEqual({
       total: 4, valid: 1, worthChecking: 1, notValid: 2, duplicates: 0,
     })
+  })
+})
+
+describe('codes.js matches docs/cin-rules.md', () => {
+  // Returns the lines under one "## " heading.
+  function section(heading) {
+    const rules = readFileSync('docs/cin-rules.md', 'utf8').replaceAll('\r', '')
+    return rules.split(`## ${heading}\n`)[1].split('\n\n')[0].split('\n')
+  }
+
+  test('has the same 47 state codes and names, and nothing extra', () => {
+    const expected = {}
+    for (const line of section('State codes')) {
+      // One line can hold several codes: "DL, DC Delhi"
+      const [, codes, name] = line.match(/^([A-Z]{2}(?:, [A-Z]{2})*) (.+)$/)
+      for (const code of codes.split(', ')) expected[code] = name
+    }
+    expect(Object.keys(expected)).toHaveLength(47)
+    expect(stateNames).toEqual(expected)
+  })
+
+  test('has the same 12 company types and names, and nothing extra', () => {
+    const expected = {}
+    for (const line of section('Company types')) {
+      const [, code, name] = line.match(/^([A-Z]{3}) +(.+)$/)
+      expected[code] = name
+    }
+    expected.FLC = 'Public company' // rule 21: users see only this
+    expect(Object.keys(expected)).toHaveLength(12)
+    expect(companyTypes).toEqual(expected)
   })
 })

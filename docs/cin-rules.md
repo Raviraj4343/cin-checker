@@ -105,3 +105,20 @@ WB, WR West Bengal
     "Limited liability partnership". State and year follow rule 11.
 24. For an unknown state code, say "not a state code we know". It is not valid.
 25. Mark a number that appears more than once in the paste.
+26. Write each message as short sentences: what is there, then what it should
+    be. Never join the two with a comma. For example: "The first letter is X.
+    It should be L or U."
+27. If the length is wrong, give the total length, then the part: "This CIN has
+    20 characters. It needs 21. The registration number has 5 digits. It needs
+    6." If two wrong parts still add up to 21, name only the parts.
+28. If the length is wrong and the parts cannot be found, give the total length
+    and add "Fix the length first, then check again. There may be other
+    problems." This is the only exception to rule 4.
+29. If the year is out of range, still show it in the details.
+30. For a line with no CIN or LLPIN, show no cleaned number, no details and no
+    ignored text. The problem belongs to the whole line, not to one part.
+31. Remove spaces, commas, semicolons, colons and | from the ends of ignored
+    text. If nothing is left, drop it.
+32. A number repeated on the same line is also a duplicate. Mark repeated
+    numbers that are not valid too, but not repeated ordinary text.
+33. A line with only spaces counts as blank.
